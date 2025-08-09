@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌟 InspireRandom - Poorvith T.A</title>
+  <style>
+    body {
+      margin: 0;
+      font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-top: 20px;
+    }
+    p.instructions {
+      max-width: 500px;
+      font-size: 1rem;
+      margin-bottom: 30px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 8px;
+      background: white;
+      color: #2575fc;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #f0f0f0;
+    }
+    .quote-box {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 600px;
+      margin-bottom: 20px;
+    }
+    .quote-text {
+      font-size: 1.5rem;
+      font-style: italic;
+    }
+    .quote-author {
+      margin-top: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+    img {
+      max-width: 90%;
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.3);
+    }
+        footer {
+      margin-top: auto;
+      background-color: #0d1117;
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #ccc;
+      border-top: 2px solid #1f2a36;
+      width: calc(100% - 2cm);
+      margin-left: 1cm;
+      margin-right: 1cm;
+      margin-top: 1cm;
+      border-radius: 16px;
+    }
+    footer a {
+      color: #72a4f2;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌟 InspireRandom</h1>
+  <p class="instructions">Click the button to get a random quote with a totally random image.</p>
+  <button onclick="getQuote()">Get Quote</button>
+
+  <div class="quote-box" id="quoteBox" style="display:none;">
+    <div class="quote-text" id="quote"></div>
+    <div class="quote-author" id="author"></div>
+  </div>
+  <img id="quoteImage" src="" alt="Random Image" style="display:none;">
+<footer>
+    Made with 💓 &amp; Care by 
+    <a href="https://youtube.com/@PoorvithsLife_Official" target="_blank">Poorvith T.A</a>
+    <br><br>
+    <script type='text/javascript' src='https://storage.ko-fi.com/cdn/widget/Widget_2.js'></script>
+    <script>
+    kofiwidget2.init('Support me on Ko-fi', '#72a4f2', 'O5O81GPS1N');
+    kofiwidget2.draw();
+    </script>
+    <br><br>
+    © 2025 Poorvith T.A • 
+    <a href="https://ig.me/m/i_am_poorvith" target="_blank">Contact Me</a>
+  </footer>
+  <script>
+    const PEXELS_API_KEY = "8mxGrGops4GnbOPbDvHru6bmr4mheuBvF8x7vYjfX0DpXEzVnGm5TXbt"; // Replace with your key
+
+    async function getQuote() {
+      document.getElementById("quoteBox").style.display = "block";
+      document.getElementById("quote").textContent = "Loading, please wait...";
+      document.getElementById("author").textContent = "";
+      document.getElementById("quoteImage").style.display = "none";
+
+      // Start fetching quote and image in the background
+      let quoteText = "", quoteAuthor = "", imgUrl = "";
+      const fetchData = async () => {
+        try {
+          const quoteRes = await fetch("https://dummyjson.com/quotes/random");
+          const quoteData = await quoteRes.json();
+          quoteText = quoteData.quote;
+          quoteAuthor = quoteData.author;
+          const resWord = await fetch("https://random-word-api.herokuapp.com/word?number=1");
+          const dataWord = await resWord.json();
+          const word = dataWord[0];
+          const imgRes = await fetch(`https://api.pexels.com/v1/search?query=${word}&per_page=1`, {
+            headers: { Authorization: PEXELS_API_KEY }
+          });
+          const imgData = await imgRes.json();
+          if (imgData.photos.length > 0) {
+            imgUrl = imgData.photos[0].src.large;
+          }
+        } catch {}
+      };
+
+      // Promise for data fetch
+      const dataPromise = fetchData();
+      // Promise for 10s timeout
+      const timeoutPromise = new Promise(resolve => setTimeout(resolve, 10000));
+
+      // Wait for both: either data is ready and 10s passed, or 10s passes and then show whatever is ready
+      await Promise.race([dataPromise, timeoutPromise]);
+      await timeoutPromise;
+
+      // Show quote and image (if available)
+      document.getElementById("quote").textContent = quoteText ? `"${quoteText}"` : "(No quote found)";
+      document.getElementById("author").textContent = quoteAuthor ? `- ${quoteAuthor}` : "";
+      document.getElementById("quoteBox").style.display = "block";
+      if (imgUrl) {
+        document.getElementById("quoteImage").src = imgUrl;
+        document.getElementById("quoteImage").style.display = "block";
+      }
+    }
+  </script>
+</body>
+</html>
